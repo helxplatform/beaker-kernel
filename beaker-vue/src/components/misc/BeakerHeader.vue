@@ -59,27 +59,50 @@
         <template #end>
             <nav class="flex">
                 <template v-for="navItem in navItems" :key="navItem">
-                    <RouterLink
-                        v-if="navItem.type === 'link'"
-                        :to="navItem.href"
-                        :aria-label="navItem.label"
-                        :rel="navItem.rel"
-                        :target="navItem.target"
-                        v-tooltip.bottom="navItem.label"
-                        style="margin: auto"
-                    >
-                        <Button
-                            :icon="navItem.icon ? `pi pi-${navItem.icon}`: 'pi'"
-                            text
+                    <template v-if="navItem.type === 'link'">
+                        <a
+                            v-if="isExternalLink(navItem.href)"
+                            :href="navItem.href"
+                            :aria-label="navItem.label"
+                            :rel="navItem.rel"
+                            :target="navItem.target"
+                            v-tooltip.bottom="navItem.label"
+                            style="margin: auto"
                         >
-                            <component
-                                :item="navItem"
-                                v-if="navItem.component"
-                                :is="navItem.component"
-                                :style="navItem.componentStyle"
-                            />
-                        </Button>
-                    </RouterLink>
+                            <Button
+                                :icon="navItem.icon ? `pi pi-${navItem.icon}`: 'pi'"
+                                text
+                            >
+                                <component
+                                    :item="navItem"
+                                    v-if="navItem.component"
+                                    :is="navItem.component"
+                                    :style="navItem.componentStyle"
+                                />
+                            </Button>
+                        </a>
+                        <RouterLink
+                            v-else
+                            :to="navItem.href"
+                            :aria-label="navItem.label"
+                            :rel="navItem.rel"
+                            :target="navItem.target"
+                            v-tooltip.bottom="navItem.label"
+                            style="margin: auto"
+                        >
+                            <Button
+                                :icon="navItem.icon ? `pi pi-${navItem.icon}`: 'pi'"
+                                text
+                            >
+                                <component
+                                    :item="navItem"
+                                    v-if="navItem.component"
+                                    :is="navItem.component"
+                                    :style="navItem.componentStyle"
+                                />
+                            </Button>
+                        </RouterLink>
+                    </template>
                     <Button v-else-if="navItem.type === 'button'"
                         :icon="`pi pi-${navItem.icon}`"
                         text
@@ -119,6 +142,10 @@ const emit = defineEmits(["selectKernel"]);
 const { theme, toggleDarkMode } = inject<IBeakerTheme>('theme');
 const beakerSession = inject<BeakerSessionComponentType>("beakerSession");
 const beakerApp = inject<any>("beakerAppConfig");
+
+const isExternalLink = (href) => {
+  return typeof href === 'string' && /^(https?:|mailto:|tel:)/.test(href);
+};
 
 const navItems = computed(() => {
     if (props.nav) {
